@@ -15,6 +15,15 @@
 		perYear?: { year: number; scanned: number }[];
 	};
 
+	type ReviewMenu = {
+		title: string;
+		desc: string;
+		icon: string;
+		tone: string;
+		url: string;
+		perm?: string;
+	};
+
 	const cards = [
 		{
 			key: 'scanned',
@@ -58,7 +67,7 @@
 		}
 	] as const;
 
-	const reviewMenus = [
+	const reviewMenus: ReviewMenu[] = [
 		{
 			title: 'Tinjau Tiket',
 			desc: 'Tinjau tiket dan finalkan agar tiket dapat digunakan',
@@ -72,6 +81,14 @@
 			icon: 'ri-video-on-line',
 			tone: '#7F00FF',
 			url: '/dashboard/live'
+		},
+		{
+			title: 'Ganti Sandi',
+			desc: 'Ganti sandi akun yang ada',
+			icon: 'ri-key-2-line',
+			tone: '#40E0D0',
+			url: '/dashboard/password',
+			perm: 'change_password'
 		}
 	] as const;
 
@@ -85,11 +102,20 @@
 	let scanner = $state(null);
 	let scannerBusy = $state(false);
 	let scannerError = $state('');
+	let permissions = $state<string[]>([]);
+
 	let rt: ReturnType<typeof realtime> | undefined;
 
 	onMount(async () => {
 		const log = await isLoggedIn(true);
 		if (!log) return;
+		const raw = log['user.Info']['specific_permissions'];
+		permissions = Array.isArray(raw)
+			? raw
+			: String(raw ?? '')
+					.split(',')
+					.map((p) => p.trim())
+					.filter(Boolean);
 		windowLoading = false;
 		void loadStats();
 		void loadYears();
@@ -105,6 +131,15 @@
 
 	const fmt = (n: number) => new Intl.NumberFormat('id-ID').format(n);
 	const viewHref = (type: string) => `/dashboard/view?type=${type}${year ? `&year=${year}` : ''}`;
+
+	const hasPerm = (perm?: string) => {
+		if (!perm) return true;
+		if (permissions.includes(perm)) return true;
+		if (permissions.includes('-')) return false;
+		return permissions.includes('*');
+	};
+
+	const visibleReviewMenus = $derived(reviewMenus.filter((m) => hasPerm(m.perm)));
 
 	async function loadScanner() {
 		try {
@@ -219,31 +254,6 @@
 		</section>
 
 		<nav class="menu" aria-label="menu">
-			<h2>Aksi</h2>
-			{#each reviewMenus as m}
-				<a class="item" href={m.url} style="--tone: {m.tone}">
-					<span class="ico"><i class={m.icon}></i></span>
-					<span class="txt">
-						<strong>{m.title}</strong>
-						<small>{m.desc}</small>
-					</span>
-					<i class="ri-arrow-right-s-line chev"></i>
-				</a>
-			{/each}
-
-			<h2>Daftar Tiket</h2>
-			{#each menus as m}
-				<a class="item" href={viewHref(m.type)} style="--tone: {m.tone}">
-					<span class="ico"><i class={m.icon}></i></span>
-					<span class="txt">
-						<strong>{m.title}</strong>
-						<small>{m.desc}</small>
-					</span>
-					{#if stats}<span class="count">{fmt(stats[m.key])}</span>{/if}
-					<i class="ri-arrow-right-s-line chev"></i>
-				</a>
-			{/each}
-
 			<h2>Pengaturan</h2>
 			<section
 				class="scanner"
@@ -281,6 +291,31 @@
 					<button type="button" onclick={loadScanner}>Coba lagi</button>
 				</div>
 			{/if}
+
+			<h2>Aksi</h2>
+			{#each visibleReviewMenus as m (m.url)}
+				<a class="item" href={m.url} style="--tone: {m.tone}">
+					<span class="ico"><i class={m.icon}></i></span>
+					<span class="txt">
+						<strong>{m.title}</strong>
+						<small>{m.desc}</small>
+					</span>
+					<i class="ri-arrow-right-s-line chev"></i>
+				</a>
+			{/each}
+
+			<h2>Daftar Tiket</h2>
+			{#each menus as m}
+				<a class="item" href={viewHref(m.type)} style="--tone: {m.tone}">
+					<span class="ico"><i class={m.icon}></i></span>
+					<span class="txt">
+						<strong>{m.title}</strong>
+						<small>{m.desc}</small>
+					</span>
+					{#if stats}<span class="count">{fmt(stats[m.key])}</span>{/if}
+					<i class="ri-arrow-right-s-line chev"></i>
+				</a>
+			{/each}
 		</nav>
 	</main>
 
