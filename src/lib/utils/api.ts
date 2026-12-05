@@ -32,7 +32,6 @@ async function request<T>(params: Params, opts: Options = {}): Promise<T> {
 		}),
 		credentials: 'include'
 	});
-
 	if (res.status === 401) {
 		if (redirectOn401) {
 			window.location.href = '/auth';

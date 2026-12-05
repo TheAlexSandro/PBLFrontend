@@ -1,8 +1,19 @@
 {
 	"name": "pblticketscanner-frontend",
-	"private": true,
-	"version": "0.0.1",
+	"description": "kode sumber frontend pblsmekensa",
+	"version": "1.5.7",
+	"author": "pblsmekensa org",
+	"main": "prettier.config.js",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/pblsmekensa/PBLFrontend.git"
+	},
+	"keywords": ["typescript", "nodejs", "svelte-kit", "svelte"],
 	"type": "module",
+	"bugs": {
+		"url": "https://github.com/pblsmekensa/PBLFrontend/issues"
+	},
+	"homepage": "https://github.com/pblsmekensa/PBLFrontend#readme",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "wrangler types && vite build",
